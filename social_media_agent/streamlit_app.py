@@ -1,13 +1,66 @@
 """
-Social Media Agent — Streamlit Frontend
-Connects to the Flask API backend at http://localhost:5000
+Social Media Agent — Standalone Streamlit App
+WatsonX AI logic embedded directly (no Flask dependency).
 """
 
+import os
 import streamlit as st
 import requests
-import json
+from dotenv import load_dotenv
 
-FLASK_BASE = "http://localhost:5000"
+# Load env from config.env if running locally
+load_dotenv("config.env")
+
+WATSONX_API_KEY    = os.getenv("WATSONX_API_KEY", "")
+WATSONX_PROJECT_ID = os.getenv("WATSONX_PROJECT_ID", "")
+WATSONX_URL        = os.getenv("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
+
+# ─────────────────────────────────────────────
+# WatsonX helpers
+# ─────────────────────────────────────────────
+@st.cache_data(ttl=3000, show_spinner=False)
+def _get_iam_token(api_key: str) -> str:
+    resp = requests.post(
+        "https://iam.cloud.ibm.com/identity/token",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={"grant_type": "urn:ibm:params:oauth:grant-type:apikey", "apikey": api_key},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    return resp.json()["access_token"]
+
+
+def call_watsonx(prompt: str, max_tokens: int = 800) -> str:
+    if not WATSONX_API_KEY or not WATSONX_PROJECT_ID:
+        return "⚠️ WatsonX credentials not configured. Set WATSONX_API_KEY and WATSONX_PROJECT_ID in Streamlit secrets."
+    try:
+        token = _get_iam_token(WATSONX_API_KEY)
+        url = f"{WATSONX_URL}/ml/v1/text/generation?version=2023-05-29"
+        payload = {
+            "model_id": "ibm/granite-13b-chat-v2",
+            "input": prompt,
+            "parameters": {
+                "decoding_method": "greedy",
+                "max_new_tokens": max_tokens,
+                "min_new_tokens": 30,
+                "stop_sequences": [],
+                "repetition_penalty": 1.1,
+            },
+            "project_id": WATSONX_PROJECT_ID,
+        }
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"},
+            json=payload,
+            timeout=60,
+        )
+        resp.raise_for_status()
+        return resp.json()["results"][0]["generated_text"].strip()
+    except requests.exceptions.RequestException as e:
+        return f"❌ Error communicating with WatsonX: {e}"
+    except (KeyError, IndexError) as e:
+        return f"❌ Unexpected WatsonX response: {e}"
+
 
 # ─────────────────────────────────────────────
 # Page config
@@ -20,31 +73,26 @@ st.set_page_config(
 )
 
 # ─────────────────────────────────────────────
-# Injected CSS — matches the Flask dark theme
+# CSS
 # ─────────────────────────────────────────────
 st.markdown("""
 <style>
-/* ── Global ── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 html, body, [class*="css"] {
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
 }
 
-/* Dark background */
 .stApp { background-color: #0f1117; }
 
-/* Sidebar */
 [data-testid="stSidebar"] {
   background: #1a1d27 !important;
   border-right: 1px solid #2e3350;
 }
 [data-testid="stSidebar"] * { color: #e2e8f0 !important; }
 
-/* Main area text */
 h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
 
-/* Gradient headings */
 .gradient-title {
   background: linear-gradient(90deg, #6366f1, #f472b6, #22d3ee);
   -webkit-background-clip: text;
@@ -54,7 +102,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   line-height: 1.2;
 }
 
-/* Cards */
 .sma-card {
   background: #1a1d27;
   border: 1px solid #2e3350;
@@ -63,7 +110,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   margin-bottom: 1rem;
 }
 
-/* Result box */
 .result-box {
   background: #22263a;
   border: 1px solid #2e3350;
@@ -77,7 +123,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   min-height: 90px;
 }
 
-/* Hashtag chips */
 .ht-chip {
   display: inline-block;
   background: rgba(99,102,241,0.12);
@@ -89,7 +134,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   margin: 0.2rem;
 }
 
-/* WatsonX badge */
 .wx-badge {
   display: inline-flex;
   align-items: center;
@@ -103,7 +147,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   font-weight: 600;
 }
 
-/* Stat cards */
 .stat-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0; }
 .stat-card {
   flex: 1; min-width: 110px;
@@ -116,7 +159,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
 .stat-value { font-size: 1.5rem; font-weight: 700; color: #e2e8f0 !important; }
 .stat-label { font-size: 0.72rem; color: #64748b !important; margin-top: 0.2rem; }
 
-/* Streamlit input overrides */
 .stTextArea textarea,
 .stTextInput input,
 .stSelectbox select {
@@ -131,7 +173,6 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   box-shadow: 0 0 0 3px rgba(99,102,241,0.18) !important;
 }
 
-/* Buttons */
 .stButton > button {
   background: linear-gradient(135deg, #6366f1, #4f52d6) !important;
   color: #fff !important;
@@ -147,37 +188,12 @@ h1, h2, h3, h4, p, span, label { color: #e2e8f0 !important; }
   box-shadow: 0 6px 20px rgba(99,102,241,0.5) !important;
 }
 
-/* Divider */
 hr { border-color: #2e3350 !important; }
-
-/* Spinner text */
 .stSpinner > div { color: #94a3b8 !important; }
-
-/* Success / error messages */
 .stSuccess { background: rgba(52,211,153,0.12) !important; border: 1px solid rgba(52,211,153,0.3) !important; }
 .stError   { background: rgba(248,113,113,0.12) !important; border: 1px solid rgba(248,113,113,0.3) !important; }
 </style>
 """, unsafe_allow_html=True)
-
-
-# ─────────────────────────────────────────────
-# Helper — call Flask API
-# ─────────────────────────────────────────────
-def api_call(endpoint: str, payload: dict) -> dict:
-    try:
-        resp = requests.post(
-            f"{FLASK_BASE}{endpoint}",
-            json=payload,
-            timeout=90,
-        )
-        resp.raise_for_status()
-        return resp.json()
-    except requests.exceptions.ConnectionError:
-        return {"error": "Cannot connect to the Flask server. Make sure `python app.py` is running on port 5000."}
-    except requests.exceptions.Timeout:
-        return {"error": "Request timed out. The WatsonX model is taking too long — please try again."}
-    except Exception as e:
-        return {"error": str(e)}
 
 
 # ─────────────────────────────────────────────
@@ -200,16 +216,7 @@ with st.sidebar:
     <div style="font-size:0.78rem;color:#64748b">
     <b style="color:#94a3b8">Model:</b> ibm/granite-13b-chat-v2<br>
     <b style="color:#94a3b8">Region:</b> us-south<br>
-    <b style="color:#94a3b8">Backend:</b> Flask / Python<br>
     <b style="color:#94a3b8">Version:</b> 1.0.0
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.divider()
-    st.markdown("""
-    <div style="font-size:0.76rem;color:#64748b">
-    Open <b style="color:#94a3b8">app.py</b> in Flask mode for the full web UI,
-    or run this Streamlit app as a standalone AI tool.
     </div>
     """, unsafe_allow_html=True)
 
@@ -223,7 +230,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Stats row
 st.markdown("""
 <div class="stat-row">
   <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Platforms</div></div>
@@ -277,23 +283,30 @@ if tool == "✍️ Generate Post":
             if not topic.strip():
                 st.error("⚠️ Please enter a topic before generating.")
             else:
+                hashtag_instruction = "Include relevant hashtags." if include_hashtags else "Do not include hashtags."
+                emoji_instruction = "Use emojis where appropriate." if include_emoji else "Do not use emojis."
+                keyword_line = f"Keywords to include: {keywords}." if keywords else ""
+                char_limits = {
+                    "Twitter": "Keep it under 280 characters.",
+                    "Instagram": "Up to 2200 characters, visually descriptive.",
+                    "LinkedIn": "Professional, up to 3000 characters.",
+                    "Facebook": "Engaging, up to 500 characters.",
+                    "TikTok": "Short, punchy, trend-aware, under 150 characters.",
+                }
+                char_note = char_limits.get(platform, "")
+                prompt = (
+                    f"You are a professional social media content creator. "
+                    f"Write a {tone.lower()} {post_type.lower()} for {platform} targeting a {audience} audience "
+                    f"about the following topic: {topic}. "
+                    f"{keyword_line} {char_note} {hashtag_instruction} {emoji_instruction} "
+                    f"Output only the post content, nothing else."
+                )
                 with st.spinner("Generating with WatsonX…"):
-                    data = api_call("/generate", {
-                        "platform": platform,
-                        "tone": tone,
-                        "topic": topic,
-                        "post_type": post_type,
-                        "keywords": keywords,
-                        "audience": audience,
-                        "include_hashtags": include_hashtags,
-                        "include_emoji": include_emoji,
-                    })
-                if "error" in data:
-                    st.error(f"❌ {data['error']}")
-                else:
-                    result_placeholder.markdown(f'<div class="result-box">{data["result"]}</div>', unsafe_allow_html=True)
+                    result = call_watsonx(prompt, max_tokens=600)
+                result_placeholder.markdown(f'<div class="result-box">{result}</div>', unsafe_allow_html=True)
+                if not result.startswith("❌") and not result.startswith("⚠️"):
                     st.success("✅ Post generated successfully!")
-                    st.code(data["result"], language=None)
+                    st.code(result, language=None)
 
 
 # ─────────────────────────────────────────────
@@ -325,14 +338,17 @@ elif tool == "🔄 Improve Post":
             if not original.strip():
                 st.error("⚠️ Please paste your original post.")
             else:
+                prompt = (
+                    f"You are a social media expert. Rewrite the following post based on this instruction: "
+                    f'"{instruction}". Keep the same platform intent and voice. '
+                    f"Output only the improved post content.\n\nOriginal post:\n{original}"
+                )
                 with st.spinner("Improving with WatsonX…"):
-                    data = api_call("/improve", {"original": original, "instruction": instruction})
-                if "error" in data:
-                    st.error(f"❌ {data['error']}")
-                else:
-                    imp_placeholder.markdown(f'<div class="result-box">{data["result"]}</div>', unsafe_allow_html=True)
+                    result = call_watsonx(prompt, max_tokens=600)
+                imp_placeholder.markdown(f'<div class="result-box">{result}</div>', unsafe_allow_html=True)
+                if not result.startswith("❌") and not result.startswith("⚠️"):
                     st.success("✅ Post improved!")
-                    st.code(data["result"], language=None)
+                    st.code(result, language=None)
 
 
 # ─────────────────────────────────────────────
@@ -355,12 +371,20 @@ elif tool == "📊 Analyze Post":
             if not post_text.strip():
                 st.error("⚠️ Please paste a post to analyze.")
             else:
+                prompt = (
+                    f"Analyze the following social media post and provide:\n"
+                    f"1. Estimated engagement score (1-10)\n"
+                    f"2. Tone (e.g., Friendly, Professional, Humorous)\n"
+                    f"3. Target audience\n"
+                    f"4. Strengths (2-3 bullet points)\n"
+                    f"5. Suggestions for improvement (2-3 bullet points)\n\n"
+                    f"Post:\n{post_text}\n\n"
+                    f"Format the response clearly with the labels above."
+                )
                 with st.spinner("Analyzing with WatsonX…"):
-                    data = api_call("/analyze", {"post": post_text})
-                if "error" in data:
-                    st.error(f"❌ {data['error']}")
-                else:
-                    ana_placeholder.markdown(f'<div class="result-box">{data["result"]}</div>', unsafe_allow_html=True)
+                    result = call_watsonx(prompt, max_tokens=700)
+                ana_placeholder.markdown(f'<div class="result-box">{result}</div>', unsafe_allow_html=True)
+                if not result.startswith("❌") and not result.startswith("⚠️"):
                     st.success("✅ Analysis complete!")
 
 
@@ -385,12 +409,16 @@ elif tool == "# Hashtags":
             if not ht_topic.strip():
                 st.error("⚠️ Please enter a topic.")
             else:
+                prompt = (
+                    f"Generate 15 highly relevant and trending hashtags for a {ht_platform} post about: {ht_topic}. "
+                    f"Output only the hashtags, one per line, starting with #."
+                )
                 with st.spinner("Generating hashtags…"):
-                    data = api_call("/hashtags", {"topic": ht_topic, "platform": ht_platform})
-                if "error" in data:
-                    st.error(f"❌ {data['error']}")
+                    result = call_watsonx(prompt, max_tokens=300)
+                if result.startswith("❌") or result.startswith("⚠️"):
+                    st.error(result)
                 else:
-                    tags = [t.strip() for t in data["result"].split("\n") if t.strip()]
+                    tags = [t.strip() for t in result.split("\n") if t.strip()]
                     chips = "".join(f'<span class="ht-chip">{t}</span>' for t in tags)
                     ht_placeholder.markdown(f'<div class="result-box">{chips}</div>', unsafe_allow_html=True)
                     st.success(f"✅ {len(tags)} hashtags generated!")
@@ -423,14 +451,16 @@ elif tool == "🖼️ Image Caption":
             if not cap_desc.strip():
                 st.error("⚠️ Please describe your image.")
             else:
+                prompt = (
+                    f"Write a {cap_tone.lower()} {cap_platform} caption for an image described as: {cap_desc}. "
+                    f"Include relevant hashtags and emojis. Output only the caption."
+                )
                 with st.spinner("Generating caption…"):
-                    data = api_call("/caption", {"description": cap_desc, "platform": cap_platform, "tone": cap_tone})
-                if "error" in data:
-                    st.error(f"❌ {data['error']}")
-                else:
-                    cap_placeholder.markdown(f'<div class="result-box">{data["result"]}</div>', unsafe_allow_html=True)
+                    result = call_watsonx(prompt, max_tokens=400)
+                cap_placeholder.markdown(f'<div class="result-box">{result}</div>', unsafe_allow_html=True)
+                if not result.startswith("❌") and not result.startswith("⚠️"):
                     st.success("✅ Caption generated!")
-                    st.code(data["result"], language=None)
+                    st.code(result, language=None)
 
 
 # ─────────────────────────────────────────────
@@ -439,6 +469,6 @@ elif tool == "🖼️ Image Caption":
 st.divider()
 st.markdown("""
 <div style="text-align:center;color:#64748b;font-size:0.8rem;padding:0.75rem 0;">
-  🤖 Social Media Agent &nbsp;·&nbsp; Powered by <b style="color:#6366f1">IBM WatsonX</b> &nbsp;·&nbsp; Built with Flask + Streamlit
+  🤖 Social Media Agent &nbsp;·&nbsp; Powered by <b style="color:#6366f1">IBM WatsonX</b> &nbsp;·&nbsp; Built with Streamlit
 </div>
 """, unsafe_allow_html=True)

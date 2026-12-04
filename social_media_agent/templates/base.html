@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Social Media Agent{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="logo-icon">🤖</div>
+      <span>Social Media Agent</span>
+    </div>
+    <div class="nav-links">
+      <a href="#generator"  class="nav-link">Generate</a>
+      <a href="#improve"    class="nav-link">Improve</a>
+      <a href="#analyze"    class="nav-link">Analyze</a>
+      <a href="#hashtags"   class="nav-link">Hashtags</a>
+      <a href="#caption"    class="nav-link">Captions</a>
+    </div>
+    <div class="nav-badge">
+      ✦ Powered by WatsonX
+    </div>
+  </nav>
+
+  <!-- ── Main Content ── -->
+  {% block content %}{% endblock %}
+
+  <!-- ── Toast Container ── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <p>© 2024 Social Media Agent &nbsp;·&nbsp; Powered by <a href="https://www.ibm.com/watsonx" target="_blank">IBM WatsonX</a> &nbsp;·&nbsp; Built with Flask</p>
+  </footer>
+
+  <!-- ── Shared JS Utilities ── -->
+  <script>
+    // ── Toast helper ──
+    function showToast(msg, type = 'info') {
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // ── Copy to clipboard helper ──
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard!', 'success');
+      } catch {
+        showToast('Copy failed — please select manually.', 'error');
+      }
+    }
+
+    // ── Tab switcher ──
+    function initTabs(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const tabs = container.querySelectorAll('.tab-btn');
+      const panels = container.querySelectorAll('.tab-panel');
+      tabs.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          panels[i].classList.add('active');
+        });
+      });
+    }
+
+    // ── Platform pill selector ──
+    function initPills(containerId, hiddenInputId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.querySelectorAll('.platform-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          container.querySelectorAll('.platform-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          if (hiddenInputId) {
+            document.getElementById(hiddenInputId).value = pill.dataset.value;
+          }
+        });
+      });
+    }
+
+    // ── Character counter ──
+    function attachCharCounter(textareaId, counterId, limit) {
+      const ta = document.getElementById(textareaId);
+      const counter = document.getElementById(counterId);
+      if (!ta || !counter) return;
+      function update() {
+        const len = ta.value.length;
+        counter.textContent = `${len} / ${limit}`;
+        counter.className = 'char-counter';
+        if (len > limit * 0.85) counter.classList.add('warning');
+        if (len > limit)        counter.classList.add('danger');
+      }
+      ta.addEventListener('input', update);
+      update();
+    }
+
+    // ── Generic AI fetch ──
+    async function callAPI(endpoint, payload, btnEl, resultEl, loadingEl) {
+      btnEl.disabled = true;
+      if (loadingEl) loadingEl.classList.remove('hidden');
+      resultEl.textContent = '';
+      resultEl.classList.add('empty');
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          showToast(data.error || 'Server error.', 'error');
+          resultEl.textContent = data.error || 'Error — please try again.';
+        } else {
+          resultEl.textContent = data.result;
+          resultEl.classList.remove('empty');
+          showToast('Generated successfully!', 'success');
+        }
+      } catch (e) {
+        showToast('Network error — check your connection.', 'error');
+        resultEl.textContent = 'Network error.';
+      } finally {
+        btnEl.disabled = false;
+        if (loadingEl) loadingEl.classList.add('hidden');
+      }
+    }
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

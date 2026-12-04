@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% block title %}Social Media Agent — AI-Powered Content Creator{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-tag">✦ IBM WatsonX AI</div>
+  <h1>Your <span class="gradient-text">AI Social Media</span> Content Agent</h1>
+  <p>Generate, improve, and analyze social media posts for every platform in seconds — powered by IBM WatsonX Granite.</p>
+  <div class="hero-cta">
+    <a href="#generator" class="btn btn-primary">🚀 Start Creating</a>
+    <a href="#analyze"   class="btn btn-outline">📊 Analyze a Post</a>
+  </div>
+</section>
+
+<!-- ── Platform Overview ── -->
+<section class="section" id="platforms">
+  <div class="section-title">
+    <h2>Supported Platforms</h2>
+    <p>Tailored content for every major social network</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">
+      <span class="card-icon">🐦</span>
+      <h4>Twitter / X</h4>
+      <p>Punchy, 280-char posts with trending hashtags</p>
+    </div>
+    <div class="feature-card" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">
+      <span class="card-icon">📸</span>
+      <h4>Instagram</h4>
+      <p>Visual captions with aesthetic storytelling</p>
+    </div>
+    <div class="feature-card" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">
+      <span class="card-icon">💼</span>
+      <h4>LinkedIn</h4>
+      <p>Professional thought-leadership content</p>
+    </div>
+    <div class="feature-card" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">
+      <span class="card-icon">👍</span>
+      <h4>Facebook</h4>
+      <p>Engaging community-focused posts</p>
+    </div>
+    <div class="feature-card" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">
+      <span class="card-icon">🎵</span>
+      <h4>TikTok</h4>
+      <p>Short, trend-aware viral captions</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Row ── -->
+<div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+  <div class="stats-row">
+    <div class="stat-chip"><div class="stat-value">5</div><div class="stat-label">Platforms supported</div></div>
+    <div class="stat-chip"><div class="stat-value">5</div><div class="stat-label">AI tools available</div></div>
+    <div class="stat-chip"><div class="stat-value" style="color:var(--success)">∞</div><div class="stat-label">Posts you can generate</div></div>
+    <div class="stat-chip"><div class="stat-value">⚡</div><div class="stat-label">Instant AI generation</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOOL SECTION — Tabs
+═══════════════════════════════════════════ -->
+<div class="section" id="generator" style="max-width:1200px;">
+
+  <div id="mainTabs">
+    <div class="tabs">
+      <button class="tab-btn active"  data-tab="0">✍️ Generate Post</button>
+      <button class="tab-btn"         data-tab="1">🔄 Improve Post</button>
+      <button class="tab-btn"         data-tab="2">📊 Analyze Post</button>
+      <button class="tab-btn"         data-tab="3"># Hashtags</button>
+      <button class="tab-btn"         data-tab="4">🖼️ Image Caption</button>
+    </div>
+
+    <!-- ── Tab 0: Generate Post ── -->
+    <div class="tab-panel active">
+      <div class="tool-layout" style="padding:0;margin:0;">
+
+        <!-- Input Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-purple">✍️</div>
+            <div><h3>Generate Post</h3><p>Describe what you want to post about</p></div>
+          </div>
+
+          <!-- Platform pills -->
+          <label>Platform</label>
+          <div class="platform-pills" id="genPills">
+            <div class="platform-pill active" data-value="Twitter">🐦 Twitter</div>
+            <div class="platform-pill" data-value="Instagram">📸 Instagram</div>
+            <div class="platform-pill" data-value="LinkedIn">💼 LinkedIn</div>
+            <div class="platform-pill" data-value="Facebook">👍 Facebook</div>
+            <div class="platform-pill" data-value="TikTok">🎵 TikTok</div>
+          </div>
+          <input type="hidden" id="genPlatform" value="Twitter" />
+
+          <div class="form-row">
+            <div class="form-group" style="margin:0">
+              <label>Tone</label>
+              <select id="genTone">
+                <option>Professional</option>
+                <option>Casual</option>
+                <option>Humorous</option>
+                <option>Inspirational</option>
+                <option>Informative</option>
+                <option>Promotional</option>
+                <option>Empathetic</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Post Type</label>
+              <select id="genPostType">
+                <option>Post</option>
+                <option>Thread starter</option>
+                <option>Story</option>
+                <option>Reel caption</option>
+                <option>Ad copy</option>
+                <option>Announcement</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin:0">
+              <label>Target Audience</label>
+              <select id="genAudience">
+                <option>General</option>
+                <option>Teens (13–17)</option>
+                <option>Young Adults (18–30)</option>
+                <option>Professionals</option>
+                <option>Parents</option>
+                <option>Entrepreneurs</option>
+                <option>Developers</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Keywords (optional)</label>
+              <input type="text" id="genKeywords" placeholder="e.g. AI, innovation, 2024" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Topic / Idea</label>
+            <textarea id="genTopic" placeholder="e.g. Launching our new AI-powered analytics dashboard that helps businesses make smarter decisions..."></textarea>
+            <div class="char-counter" id="genCounter">0 / 500</div>
+          </div>
+
+          <div class="check-row">
+            <label class="check-item">
+              <input type="checkbox" id="genHashtags" checked />
+              <span>Include Hashtags</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="genEmoji" checked />
+              <span>Include Emoji</span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary w-full" id="genBtn" onclick="generatePost()">
+            🚀 Generate Post
+          </button>
+        </div>
+
+        <!-- Output Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-cyan">✨</div>
+            <div><h3>Generated Content</h3><p>Your AI-crafted post will appear here</p></div>
+          </div>
+          <div id="genLoading" class="loading-spinner hidden mb-2">
+            <div class="spinner"></div> Generating with WatsonX…
+          </div>
+          <div id="genResult" class="result-box empty">Your generated post will appear here…</div>
+          <div class="result-actions">
+            <button class="btn btn-secondary btn-icon" title="Copy" onclick="copyText(document.getElementById('genResult').textContent)">📋</button>
+            <button class="btn btn-secondary btn-icon" title="Save to history" onclick="saveToHistory('genResult', 'genPlatform', 'genTone')">💾</button>
+            <button class="btn btn-secondary" onclick="clearResult('genResult')">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 1: Improve Post ── -->
+    <div class="tab-panel" id="improve">
+      <div class="tool-layout" style="padding:0;margin:0;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-pink">🔄</div>
+            <div><h3>Improve Your Post</h3><p>Paste an existing post and refine it with AI</p></div>
+          </div>
+          <div class="form-group">
+            <label>Original Post</label>
+            <textarea id="impOriginal" rows="6" placeholder="Paste your existing post here…"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Improvement Instruction</label>
+            <select id="impInstruction">
+              <option>Make it more engaging</option>
+              <option>Make it more professional</option>
+              <option>Make it shorter and punchier</option>
+              <option>Add more emotion and storytelling</option>
+              <option>Optimize for more reach and shares</option>
+              <option>Improve grammar and clarity</option>
+              <option>Add a strong call-to-action</option>
+            </select>
+          </div>
+          <button class="btn btn-primary w-full" id="impBtn" onclick="improvePost()">
+            🔄 Improve Post
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-green">✨</div>
+            <div><h3>Improved Post</h3><p>AI-refined version of your post</p></div>
+          </div>
+          <div id="impLoading" class="loading-spinner hidden mb-2">
+            <div class="spinner"></div> Improving with WatsonX…
+          </div>
+          <div id="impResult" class="result-box empty">Improved post will appear here…</div>
+          <div class="result-actions">
+            <button class="btn btn-secondary btn-icon" title="Copy" onclick="copyText(document.getElementById('impResult').textContent)">📋</button>
+            <button class="btn btn-secondary" onclick="clearResult('impResult')">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 2: Analyze Post ── -->
+    <div class="tab-panel" id="analyze">
+      <div class="tool-layout" style="padding:0;margin:0;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-yellow">📊</div>
+            <div><h3>Analyze Post</h3><p>Get AI insights on engagement & quality</p></div>
+          </div>
+          <div class="form-group">
+            <label>Post to Analyze</label>
+            <textarea id="anaPost" rows="8" placeholder="Paste the post you want to analyze here…"></textarea>
+          </div>
+          <button class="btn btn-primary w-full" id="anaBtn" onclick="analyzePost()">
+            📊 Analyze Post
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-purple">🔍</div>
+            <div><h3>Analysis Report</h3><p>Detailed AI feedback on your post</p></div>
+          </div>
+          <div id="anaLoading" class="loading-spinner hidden mb-2">
+            <div class="spinner"></div> Analyzing with WatsonX…
+          </div>
+          <div id="anaResult" class="result-box empty">Analysis results will appear here…</div>
+          <div class="result-actions">
+            <button class="btn btn-secondary btn-icon" title="Copy" onclick="copyText(document.getElementById('anaResult').textContent)">📋</button>
+            <button class="btn btn-secondary" onclick="clearResult('anaResult')">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 3: Hashtags ── -->
+    <div class="tab-panel">
+      <div class="tool-layout" style="padding:0;margin:0;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-cyan">#️⃣</div>
+            <div><h3>Hashtag Generator</h3><p>Generate 15 trending, relevant hashtags</p></div>
+          </div>
+          <label>Platform</label>
+          <div class="platform-pills" id="htPills">
+            <div class="platform-pill active" data-value="Instagram">📸 Instagram</div>
+            <div class="platform-pill" data-value="Twitter">🐦 Twitter</div>
+            <div class="platform-pill" data-value="LinkedIn">💼 LinkedIn</div>
+            <div class="platform-pill" data-value="TikTok">🎵 TikTok</div>
+          </div>
+          <input type="hidden" id="htPlatform" value="Instagram" />
+          <div class="form-group mt-2">
+            <label>Topic</label>
+            <input type="text" id="htTopic" placeholder="e.g. sustainable fashion, AI technology, travel…" />
+          </div>
+          <button class="btn btn-primary w-full" id="htBtn" onclick="generateHashtags()">
+            # Generate Hashtags
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-pink">🏷️</div>
+            <div><h3>Hashtags</h3><p>Click any hashtag to copy it</p></div>
+          </div>
+          <div id="htLoading" class="loading-spinner hidden mb-2">
+            <div class="spinner"></div> Generating hashtags…
+          </div>
+          <div id="htOutput" class="hashtag-output">
+            <span style="color:var(--text-dim);font-size:0.85rem;">Hashtags will appear here…</span>
+          </div>
+          <div class="result-actions mt-2">
+            <button class="btn btn-secondary" onclick="copyAllHashtags()">📋 Copy All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 4: Image Caption ── -->
+    <div class="tab-panel">
+      <div class="tool-layout" style="padding:0;margin:0;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-green">🖼️</div>
+            <div><h3>Image Caption Generator</h3><p>Describe your image, get a caption</p></div>
+          </div>
+          <label>Platform</label>
+          <div class="platform-pills" id="capPills">
+            <div class="platform-pill active" data-value="Instagram">📸 Instagram</div>
+            <div class="platform-pill" data-value="Facebook">👍 Facebook</div>
+            <div class="platform-pill" data-value="Twitter">🐦 Twitter</div>
+            <div class="platform-pill" data-value="LinkedIn">💼 LinkedIn</div>
+          </div>
+          <input type="hidden" id="capPlatform" value="Instagram" />
+          <div class="form-row mt-2">
+            <div class="form-group" style="margin:0">
+              <label>Tone</label>
+              <select id="capTone">
+                <option>Casual</option>
+                <option>Professional</option>
+                <option>Humorous</option>
+                <option>Inspirational</option>
+                <option>Promotional</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group mt-2">
+            <label>Image Description</label>
+            <textarea id="capDesc" rows="5" placeholder="Describe what's in your image… e.g. A golden sunset over mountain peaks with a silhouette of a hiker reaching the summit"></textarea>
+          </div>
+          <button class="btn btn-primary w-full" id="capBtn" onclick="generateCaption()">
+            🖼️ Generate Caption
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon icon-yellow">✨</div>
+            <div><h3>Generated Caption</h3><p>Your AI-crafted image caption</p></div>
+          </div>
+          <div id="capLoading" class="loading-spinner hidden mb-2">
+            <div class="spinner"></div> Generating caption…
+          </div>
+          <div id="capResult" class="result-box empty">Caption will appear here…</div>
+          <div class="result-actions">
+            <button class="btn btn-secondary btn-icon" title="Copy" onclick="copyText(document.getElementById('capResult').textContent)">📋</button>
+            <button class="btn btn-secondary" onclick="clearResult('capResult')">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /#mainTabs -->
+</div>
+
+<!-- ── Saved History ── -->
+<div class="section" style="max-width:1200px;" id="history">
+  <div class="section-title" style="text-align:left;margin-bottom:1.25rem;">
+    <h2>📌 Saved Posts</h2>
+    <p>Posts you saved this session</p>
+  </div>
+  <div id="historyList" class="history-list">
+    <div style="color:var(--text-dim);font-size:0.88rem;">No saved posts yet. Click 💾 on any generated post to save it.</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // ── Init tab, pill handlers ──
+  document.addEventListener('DOMContentLoaded', () => {
+    // Tab switcher
+    const tabBtns = document.querySelectorAll('#mainTabs .tab-btn');
+    const tabPanels = document.querySelectorAll('#mainTabs .tab-panel');
+    tabBtns.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        tabPanels[i].classList.add('active');
+      });
+    });
+    // Pills
+    initPills('genPills', 'genPlatform');
+    initPills('htPills',  'htPlatform');
+    initPills('capPills', 'capPlatform');
+    // Char counter
+    attachCharCounter('genTopic', 'genCounter', 500);
+  });
+
+  // ── Generate Post ──
+  async function generatePost() {
+    const btn = document.getElementById('genBtn');
+    const result = document.getElementById('genResult');
+    const loading = document.getElementById('genLoading');
+    const payload = {
+      platform:         document.getElementById('genPlatform').value,
+      tone:             document.getElementById('genTone').value,
+      topic:            document.getElementById('genTopic').value,
+      post_type:        document.getElementById('genPostType').value,
+      keywords:         document.getElementById('genKeywords').value,
+      audience:         document.getElementById('genAudience').value,
+      include_hashtags: document.getElementById('genHashtags').checked,
+      include_emoji:    document.getElementById('genEmoji').checked,
+    };
+    await callAPI('/generate', payload, btn, result, loading);
+  }
+
+  // ── Improve Post ──
+  async function improvePost() {
+    const btn = document.getElementById('impBtn');
+    const result = document.getElementById('impResult');
+    const loading = document.getElementById('impLoading');
+    const payload = {
+      original:    document.getElementById('impOriginal').value,
+      instruction: document.getElementById('impInstruction').value,
+    };
+    await callAPI('/improve', payload, btn, result, loading);
+  }
+
+  // ── Analyze Post ──
+  async function analyzePost() {
+    const btn = document.getElementById('anaBtn');
+    const result = document.getElementById('anaResult');
+    const loading = document.getElementById('anaLoading');
+    const payload = { post: document.getElementById('anaPost').value };
+    await callAPI('/analyze', payload, btn, result, loading);
+  }
+
+  // ── Hashtags ──
+  async function generateHashtags() {
+    const btn = document.getElementById('htBtn');
+    const loading = document.getElementById('htLoading');
+    const output = document.getElementById('htOutput');
+    btn.disabled = true;
+    loading.classList.remove('hidden');
+    output.innerHTML = '';
+    try {
+      const res = await fetch('/hashtags', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic:    document.getElementById('htTopic').value,
+          platform: document.getElementById('htPlatform').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) { showToast(data.error || 'Error', 'error'); return; }
+      const tags = data.result.split('\n').filter(t => t.trim());
+      if (!tags.length) { output.innerHTML = '<span style="color:var(--text-dim)">No hashtags returned.</span>'; return; }
+      tags.forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'hashtag-chip';
+        chip.textContent = tag.trim();
+        chip.onclick = () => copyText(tag.trim());
+        output.appendChild(chip);
+      });
+      showToast('Hashtags generated!', 'success');
+    } catch (e) {
+      showToast('Network error.', 'error');
+    } finally {
+      btn.disabled = false;
+      loading.classList.add('hidden');
+    }
+  }
+
+  function copyAllHashtags() {
+    const chips = document.querySelectorAll('#htOutput .hashtag-chip');
+    const text = Array.from(chips).map(c => c.textContent).join(' ');
+    copyText(text);
+  }
+
+  // ── Caption ──
+  async function generateCaption() {
+    const btn = document.getElementById('capBtn');
+    const result = document.getElementById('capResult');
+    const loading = document.getElementById('capLoading');
+    const payload = {
+      description: document.getElementById('capDesc').value,
+      platform:    document.getElementById('capPlatform').value,
+      tone:        document.getElementById('capTone').value,
+    };
+    await callAPI('/caption', payload, btn, result, loading);
+  }
+
+  // ── Utility ──
+  function clearResult(id) {
+    const el = document.getElementById(id);
+    el.textContent = '';
+    el.classList.add('empty');
+  }
+
+  // ── Save to history ──
+  const history = [];
+  function saveToHistory(resultId, platformId, toneId) {
+    const text = document.getElementById(resultId).textContent.trim();
+    if (!text || text.includes('will appear here')) { showToast('Nothing to save yet.', 'error'); return; }
+    const platform = document.getElementById(platformId)?.value || '';
+    const tone     = document.getElementById(toneId)?.value || '';
+    const entry = { text, platform, tone, time: new Date().toLocaleTimeString() };
+    history.unshift(entry);
+    renderHistory();
+    showToast('Post saved to history!', 'success');
+  }
+
+  const platformIcons = { Twitter:'🐦', Instagram:'📸', LinkedIn:'💼', Facebook:'👍', TikTok:'🎵' };
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!history.length) {
+      list.innerHTML = '<div style="color:var(--text-dim);font-size:0.88rem;">No saved posts yet.</div>';
+      return;
+    }
+    list.innerHTML = history.map((h, i) => `
+      <div class="history-item">
+        <div class="history-meta">
+          <span class="platform-icon p-${h.platform.toLowerCase()}">${platformIcons[h.platform] || '📄'}</span>
+          <span style="font-size:0.82rem;font-weight:600;">${h.platform}</span>
+          <span style="font-size:0.78rem;color:var(--text-dim);">${h.tone}</span>
+          <span class="time">${h.time}</span>
+        </div>
+        <div class="history-text">${h.text}</div>
+        <div class="result-actions mt-1">
+          <button class="btn btn-secondary text-xs" onclick="copyText(history[${i}].text)">📋 Copy</button>
+          <button class="btn btn-secondary text-xs" onclick="history.splice(${i},1);renderHistory()">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+{% endblock %}

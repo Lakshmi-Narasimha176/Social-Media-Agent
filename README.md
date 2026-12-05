@@ -4,6 +4,11 @@ An AI-powered social media content creation tool built with **Streamlit** and **
 
 🌐 **Live App:** [https://social-media-agentgit-zrbb8suwa746p6gncaydbh.streamlit.app/](https://social-media-agentgit-zrbb8suwa746p6gncaydbh.streamlit.app/)
 
+## 📄 Project Documents
+
+1. [Problem Statement](problem_statement_10_social_media_agent.pdf)
+2. [Social Media Agent Presentation](Social%20Media%20Agent.pptx)
+
 ---
 
 ## ✨ Features

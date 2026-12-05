@@ -1,15 +1,13 @@
 # 🤖 Social Media Agent
 
-An AI-powered social media content creation tool built with **Streamlit** and **IBM WatsonX** (Granite model).
+An AI-powered social media content creation tool built with **Streamlit**, **Flask**, and **IBM watsonx.ai** using the Granite model.
 
-🌐 **Live App:** [https://social-media-agentgit-zrbb8suwa746p6gncaydbh.streamlit.app/](https://social-media-agentgit-zrbb8suwa746p6gncaydbh.streamlit.app/)
+🌐 **Live Streamlit app:** [Open the app](https://social-media-agentgit-zrbb8suwa746p6gncaydbh.streamlit.app/)
 
 ## 📄 Project Documents
 
 1. [Problem Statement](problem_statement_10_social_media_agent.pdf)
 2. [Social Media Agent Presentation](Social%20Media%20Agent.pptx)
-
----
 
 ## ✨ Features
 
@@ -17,78 +15,64 @@ An AI-powered social media content creation tool built with **Streamlit** and **
 |---|---|
 | ✍️ **Generate Post** | Create platform-specific posts with tone, audience, and emoji controls |
 | 🔄 **Improve Post** | Rewrite existing posts with AI refinement instructions |
-| 📊 **Analyze Post** | Get engagement score, tone analysis, and improvement tips |
-| **# Hashtags** | Generate 15 trending, relevant hashtags for any topic |
+| 📊 **Analyze Post** | Get an engagement estimate, tone analysis, and improvement tips |
+| **# Hashtags** | Generate 15 relevant hashtags for a topic |
 | 🖼️ **Image Caption** | Write captions from an image description |
 
-**Supported Platforms:** Twitter, Instagram, LinkedIn, Facebook, TikTok
+**Supported platforms:** Twitter, Instagram, LinkedIn, Facebook, and TikTok.
 
----
+## 🧩 Applications
 
-## 🗂️ Project Structure
+- **Streamlit** (`streamlit_app.py`) is the standalone app. It calls watsonx.ai directly; Flask does not need to be running.
+- **Flask** (`app.py`) provides a separate web UI and JSON API.
 
-```
-Social-Media-Agent/
-├── social_media_agent/
-│   ├── streamlit_app.py    # Standalone Streamlit app (WatsonX embedded)
-│   ├── app.py              # Flask API backend (optional local use)
-│   ├── config.env          # Environment variables (API keys)
-│   ├── requirements.txt    # Python dependencies
-│   ├── templates/
-│   │   ├── base.html       # Shared HTML layout
-│   │   └── index.html      # Flask web UI page
-│   └── static/css/
-│       └── style.css       # Dark-theme stylesheet
-└── requirements.txt        # Root requirements (used by Streamlit Cloud)
-```
-
----
+Both apps use the `ibm/granite-13b-chat-v2` model. Set `WATSONX_API_KEY` and `WATSONX_PROJECT_ID` in the environment where the app runs. `WATSONX_URL` is optional and defaults to `https://us-south.ml.cloud.ibm.com`. Keep credentials private; do not add them to source control.
 
 ## 🚀 Run Locally
 
-### 1. Install dependencies
+The commands below assume a terminal opened at the repository root.
+
+### Streamlit app
 
 ```bash
+cd social_media_agent
 pip install -r requirements.txt
+streamlit run streamlit_app.py
 ```
 
-### 2. Configure environment
+Open **http://localhost:8501**.
 
-Edit `social_media_agent/config.env` with your WatsonX credentials:
+### Optional Flask web UI/API
 
-```
-WATSONX_API_KEY=your_api_key
-WATSONX_PROJECT_ID=your_project_id
-WATSONX_URL=https://us-south.ml.cloud.ibm.com
-```
-
-### 3. Run the Streamlit app
+In another terminal:
 
 ```bash
-streamlit run social_media_agent/streamlit_app.py
+cd social_media_agent
+pip install -r requirements.txt
+python app.py
 ```
 
-Open: **http://localhost:8501**
+Open **http://localhost:5000**. The API also exposes `POST /generate`, `/improve`, `/analyze`, `/hashtags`, and `/caption`, plus `GET /health`.
 
----
+## 🗂️ Project Structure
+
+```text
+.
+├── problem_statement_10_social_media_agent.pdf
+├── Social Media Agent.pptx
+├── requirements.txt                 # Streamlit deployment dependencies
+└── social_media_agent/
+    ├── app.py                       # Flask web UI and JSON API
+    ├── streamlit_app.py             # Standalone Streamlit app
+    ├── config.env                   # Local environment configuration
+    ├── requirements.txt             # Dependencies for local app development
+    ├── templates/                   # Flask HTML templates
+    └── static/css/style.css         # Flask UI styles
+```
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| AI Backend | IBM WatsonX — `ibm/granite-13b-chat-v2` |
-| Web App | Streamlit |
-| Styling | Custom CSS (dark theme, mobile-responsive) |
-| Config | python-dotenv |
-| Hosting | Streamlit Community Cloud (free) |
-
----
-
-## ⚙️ WatsonX Configuration
-
-| Setting | Value |
-|---|---|
-| Model | `ibm/granite-13b-chat-v2` |
-| URL | `https://us-south.ml.cloud.ibm.com` |
-| Auth | IBM Cloud IAM token (auto-refreshed) |
-| Region | `us-south` |
+- **AI:** IBM watsonx.ai — `ibm/granite-13b-chat-v2`
+- **Apps:** Streamlit and Flask
+- **Styling:** Custom responsive CSS for the Flask UI; Streamlit styling for the standalone app
+- **Configuration:** Environment variables, loaded locally with `python-dotenv`
